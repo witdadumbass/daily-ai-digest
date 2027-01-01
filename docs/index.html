@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>每日 AI 學習日報</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #0969da;
+      --accent-soft: #ddf4ff;
+      --border: #d0d7de;
+      --done: #1a7f37;
+      --save: #bf8700;
+      --save-soft: #fff8c5;
+      --danger: #cf222e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 24px 16px 60px; line-height: 1.6; }
+    .container { max-width: 820px; margin: 0 auto; }
+
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    h1 { font-size: 1.6rem; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .date-badge { background: var(--accent-soft); color: var(--accent); padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+
+    .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: 0.88rem; transition: all 0.15s; }
+    .btn:hover { background: #f3f4f6; }
+    .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.add-cat { border-style: dashed; color: var(--accent); }
+    .btn.icon-btn { border-radius: 8px; padding: 6px 12px; font-weight: 600; }
+
+    .progress-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .bar-wrap { flex: 1; height: 8px; background: #eaeef2; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--done); width: 0%; transition: width 0.3s ease; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+    .tab-wrap { display: inline-flex; align-items: center; }
+    .tab-count { font-size: 0.78rem; opacity: 0.8; margin-left: 4px; }
+    .tab-del {
+      margin-left: 6px;
+      padding: 0 4px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      line-height: 1.2;
+      opacity: 0.65;
+      transition: all 0.15s;
+    }
+    .tab-del:hover { opacity: 1; background: rgba(207, 34, 46, 0.15); color: var(--danger); }
+    .btn.active .tab-del:hover { background: rgba(255, 255, 255, 0.28); color: #fff; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 14px; transition: opacity 0.2s; }
+    .card.read { opacity: 0.68; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .meta-left { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .badge-date { font-size: 0.78rem; padding: 2px 8px; border-radius: 6px; background: #eaeef2; color: var(--muted); font-weight: 600; }
+    .badge-saved { font-size: 0.78rem; padding: 2px 8px; border-radius: 6px; background: var(--save-soft); color: var(--save); font-weight: 600; }
+    .badge-cat { font-size: 0.78rem; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .card h2 { font-size: 1.12rem; margin-bottom: 8px; }
+    .card p { font-size: 0.95rem; color: #3d444d; margin-bottom: 12px; }
+    .card-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .action-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .link { color: var(--accent); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .link:hover { text-decoration: underline; }
+    .small-btn { border: 1px solid var(--border); background: #fff; padding: 5px 11px; border-radius: 8px; cursor: pointer; font-size: 0.84rem; }
+    .small-btn.done { background: #dafbe1; border-color: var(--done); color: var(--done); font-weight: 600; }
+    .small-btn.saved { background: var(--save-soft); border-color: var(--save); color: var(--save); font-weight: 600; }
+    select.cat-select { padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.82rem; background: #fff; }
+
+    .empty { text-align: center; padding: 40px 20px; background: var(--card); border: 1px dashed var(--border); border-radius: 12px; color: var(--muted); }
+
+    /* 爬蟲設定面板 (Modal) */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; justify-content: center; align-items: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--card); width: 100%; max-width: 640px; border-radius: 14px; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+    .modal h3 { margin-bottom: 6px; }
+    .modal .hint { font-size: 0.86rem; color: var(--muted); margin-bottom: 14px; }
+    .feed-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .feed-info { min-width: 0; flex: 1; }
+    .feed-info strong { display: block; font-size: 0.9rem; }
+    .feed-info span { display: block; font-size: 0.8rem; color: var(--muted); word-break: break-all; }
+    .feed-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .del-btn { border: none; background: transparent; color: var(--danger); cursor: pointer; font-weight: 600; flex-shrink: 0; padding: 4px 6px; }
+    .feed-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .feed-form input { flex: 1; min-width: 140px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
+    .feed-form select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; background: #fff; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>☀️ 每日 AI 學習日報</h1>
+        <p style="color: var(--muted); font-size: 0.9rem;">依日期新到舊排序 · 儲存文章永久保留 · 過期文章 30 天後自動隱藏</p>
+      </div>
+      <div class="header-right">
+        <button class="btn icon-btn" id="openFeedsBtn">⚙️ 爬蟲目標</button>
+        <div class="date-badge" id="today"></div>
+      </div>
+    </header>
+
+    <div class="progress-box">
+      <strong style="font-size: 0.9rem;">今日閱讀進度</strong>
+      <div class="bar-wrap"><div class="bar-fill" id="bar"></div></div>
+      <span id="progress-text" style="font-size: 0.9rem; font-weight: 600;">0 / 0</span>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div id="list"><div class="empty">載入文章中...</div></div>
+  </div>
+
+  <!-- 爬蟲目標管理視窗 -->
+  <div class="modal-backdrop" id="feedsModal">
+    <div class="modal">
+      <h3>⚙️ 管理爬蟲目標（RSS 來源）</h3>
+      <p class="hint">可隨時修改每個網站的預設歸類（或選「不歸類」）。完成後請點「匯出 feeds.json」，覆蓋到專案的 <code>scripts/feeds.json</code> 即可生效。</p>
+      <div id="feedsList"></div>
+      <div class="feed-form">
+        <input type="text" id="newFeedName" placeholder="來源名稱（如：iThome）" />
+        <input type="url" id="newFeedUrl" placeholder="RSS 網址（https://...）" />
+        <select id="newFeedCat"></select>
+        <button class="btn active" id="addFeedBtn">新增</button>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="exportFeedsBtn">⬇️ 匯出 feeds.json</button>
+        <button class="btn active" id="closeFeedsBtn">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      saved: "digest_saved_items_v1",     // 以 url 為 key 永久保存文章物件
+      read: "digest_read_urls_v1",        // 已讀 url 陣列
+      customCats: "digest_custom_cats_v1",// 使用者新增的分類陣列
+      deletedCats: "digest_deleted_cats_v1", // 使用者刪除過的分類陣列（避免被舊文章自動加回）
+      itemCats: "digest_item_cats_v1",    // { url: "自訂分類名稱" 或 "" 代表手動不歸類 }
+      feeds: "digest_rss_feeds_v1"        // [{ name, url, defaultCat }]
+    };
+
+    const SYSTEM_TABS = ["今天", "過期", "儲存"];
+    const DEFAULT_FEEDS = [
+      { name: "HN Best", url: "https://hnrss.org/newest?points=100", defaultCat: "" }
+    ];
+
+    const loadJSON = (k, fallback) => {
+      try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; }
+    };
+    const saveJSON = (k, val) => localStorage.setItem(k, JSON.stringify(val));
+
+    // 狀態
+    let rawArticles = [];
+    let savedMap = loadJSON(STORAGE_KEYS.saved, {});
+    let readSet = new Set(loadJSON(STORAGE_KEYS.read, []));
+    let customCats = loadJSON(STORAGE_KEYS.customCats, []);
+    let deletedCats = new Set(loadJSON(STORAGE_KEYS.deletedCats, []));
+    let itemCats = loadJSON(STORAGE_KEYS.itemCats, {});
+    let feeds = loadJSON(STORAGE_KEYS.feeds, DEFAULT_FEEDS).map(f => ({
+      name: f.name,
+      url: f.url,
+      defaultCat: (f.defaultCat || "").trim()
+    }));
+    let currentTab = "今天";
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    document.getElementById("today").textContent = new Date().toLocaleDateString("zh-TW", { year: "numeric", month: "long", day: "numeric" });
+
+    function daysAgo(dateStr) {
+      if (!dateStr) return 0;
+      const d = new Date(dateStr + "T00:00:00Z");
+      const now = new Date(todayStr + "T00:00:00Z");
+      return Math.floor((now - d) / 86400000);
+    }
+
+    function getEffectiveCat(article) {
+      // 手動指定優先（含手動選「不歸類」=""）；若沒手動設定，才退回來源的預設類別
+      let cat = "";
+      if (Object.prototype.hasOwnProperty.call(itemCats, article.url)) {
+        cat = (itemCats[article.url] || "").trim();
+      } else {
+        cat = (article.customCat || "").trim();
+      }
+      // 若該分類已被刪除，視為不歸類
+      if (cat && deletedCats.has(cat)) return "";
+      return cat;
+    }
+
+    function getAllCustomCats() {
+      const fromFeeds = feeds.map(f => (f.defaultCat || "").trim()).filter(Boolean);
+      const fromArticles = [...Object.values(savedMap), ...rawArticles]
+        .map(a => (a && a.customCat ? a.customCat.trim() : ""))
+        .filter(Boolean);
+      return [...new Set([...customCats, ...fromFeeds, ...fromArticles])]
+        .filter(c => !deletedCats.has(c));
+    }
+
+    function getBuckets() {
+      const sorted = [...rawArticles].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.id || 0) - (a.id || 0));
+      const todayItems = [];
+      const expiredItems = [];
+
+      for (const a of sorted) {
+        const age = daysAgo(a.date);
+        if (age <= 0) {
+          todayItems.push(a);
+        } else if (age <= 30) {
+          expiredItems.push(a);
+        }
+      }
+
+      const savedItems = Object.values(savedMap).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.id || 0) - (a.id || 0));
+      return { todayItems, expiredItems, savedItems };
+    }
+
+    function getMergedPool(buckets) {
+      const map = {};
+      [...buckets.savedItems, ...buckets.todayItems, ...buckets.expiredItems].forEach(a => {
+        if (a && a.url) map[a.url] = a;
+      });
+      return Object.values(map);
+    }
+
+    window.deleteCategory = (encodedCat, event) => {
+      event.stopPropagation();
+      const cat = decodeURIComponent(encodedCat);
+      if (!confirm(`確定要刪除分類「${cat}」嗎？\n原本歸在這個分類的網站與文章會自動變回「不歸類」。`)) return;
+
+      // 1. 從自訂清單移除並加入已刪除紀錄（避免舊 articles.json 重新長出來）
+      customCats = customCats.filter(c => c !== cat);
+      deletedCats.add(cat);
+      saveJSON(STORAGE_KEYS.customCats, customCats);
+      saveJSON(STORAGE_KEYS.deletedCats, [...deletedCats]);
+
+      // 2. 把原本設成此分類的手動文章歸類清為「不歸類」
+      for (const url of Object.keys(itemCats)) {
+        if (itemCats[url] === cat) {
+          itemCats[url] = "";
+        }
+      }
+      saveJSON(STORAGE_KEYS.itemCats, itemCats);
+
+      // 3. 把原本設成此分類的爬蟲來源改為「不歸類」
+      feeds = feeds.map(f => (f.defaultCat === cat ? { ...f, defaultCat: "" } : f));
+      saveJSON(STORAGE_KEYS.feeds, feeds);
+
+      // 4. 若目前停在被刪除的分頁，切回「今天」
+      if (currentTab === cat) currentTab = "今天";
+      render();
+      if (modal.classList.contains("open")) renderFeeds();
+    };
+
+    function renderTabs(buckets, allCustomCats, pool) {
+      const tabsEl = document.getElementById("tabs");
+      const allTabs = [...SYSTEM_TABS, ...allCustomCats];
+      const counts = {
+        "今天": buckets.todayItems.length,
+        "過期": buckets.expiredItems.length,
+        "儲存": buckets.savedItems.length
+      };
+      for (const c of allCustomCats) {
+        counts[c] = pool.filter(a => getEffectiveCat(a) === c).length;
+      }
+
+      tabsEl.innerHTML = allTabs.map(tab => {
+        const isCustom = !SYSTEM_TABS.includes(tab);
+        const delIcon = isCustom
+          ? `<span class="tab-del" title="刪除分類" onclick="deleteCategory('${encodeURIComponent(tab)}', event)">×</span>`
+          : "";
+        return `
+          <button class="btn ${currentTab === tab ? "active" : ""}" data-tab="${tab}">
+            ${tab}<span class="tab-count">${counts[tab] ?? 0}</span>${delIcon}
+          </button>
+        `;
+      }).join("") + `<button class="btn add-cat" id="addCatBtn">＋ 新增分類</button>`;
+
+      tabsEl.querySelectorAll("[data-tab]").forEach(btn => {
+        btn.onclick = () => { currentTab = btn.dataset.tab; render(); };
+      });
+      document.getElementById("addCatBtn").onclick = () => {
+        const name = prompt("請輸入新分類名稱（例如：程式、英文、投資）：");
+        if (!name) return;
+        const clean = name.trim();
+        if (!clean || SYSTEM_TABS.includes(clean)) return;
+
+        // 若之前刪過同名分類，重新啟用它
+        if (deletedCats.has(clean)) {
+          deletedCats.delete(clean);
+          saveJSON(STORAGE_KEYS.deletedCats, [...deletedCats]);
+        }
+        if (!customCats.includes(clean)) {
+          customCats.push(clean);
+          saveJSON(STORAGE_KEYS.customCats, customCats);
+        }
+        currentTab = clean;
+        render();
+      };
+    }
+
+    function render() {
+      const buckets = getBuckets();
+      const allCustomCats = getAllCustomCats();
+      const pool = getMergedPool(buckets);
+      renderTabs(buckets, allCustomCats, pool);
+
+      // 更新今日進度條
+      const todayTotal = buckets.todayItems.length;
+      const todayDone = buckets.todayItems.filter(a => readSet.has(a.url)).length;
+      const pct = todayTotal === 0 ? 0 : Math.round((todayDone / todayTotal) * 100);
+      document.getElementById("bar").style.width = pct + "%";
+      document.getElementById("progress-text").textContent = `${todayDone} / ${todayTotal}`;
+
+      // 決定目前分頁要顯示的文章
+      let listItems = [];
+      if (currentTab === "今天") listItems = buckets.todayItems;
+      else if (currentTab === "過期") listItems = buckets.expiredItems;
+      else if (currentTab === "儲存") listItems = buckets.savedItems;
+      else {
+        listItems = pool
+          .filter(a => getEffectiveCat(a) === currentTab)
+          .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.id || 0) - (a.id || 0));
+      }
+
+      const listEl = document.getElementById("list");
+      if (listItems.length === 0) {
+        listEl.innerHTML = `<div class="empty">「${currentTab}」目前沒有文章。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = listItems.map(a => {
+        const isDone = readSet.has(a.url);
+        const isSaved = Boolean(savedMap[a.url]);
+        const assignedCat = getEffectiveCat(a);
+        const catOptions = allCustomCats
+          .map(c => `<option value="${c}" ${assignedCat === c ? "selected" : ""}>${c}</option>`)
+          .join("");
+
+        return `
+          <div class="card ${isDone ? "read" : ""}">
+            <div class="card-top">
+              <div class="meta-left">
+                <span class="badge-date">${a.date || "未知日期"}</span>
+                ${isSaved ? `<span class="badge-saved">★ 已儲存</span>` : ""}
+                ${assignedCat ? `<span class="badge-cat">${assignedCat}</span>` : ""}
+              </div>
+              <span style="font-size: 0.8rem; color: var(--muted);">${a.source || ""}</span>
+            </div>
+            <h2>${a.title}</h2>
+            <p>${a.summary}</p>
+            <div class="card-actions">
+              <a class="link" href="${a.url}" target="_blank" rel="noopener">閱讀原文 →</a>
+              <div class="action-group">
+                ${allCustomCats.length > 0 ? `
+                  <select class="cat-select" onchange="assignCat('${encodeURIComponent(a.url)}', this.value)">
+                    <option value="" ${assignedCat === "" ? "selected" : ""}>不歸類</option>
+                    ${catOptions}
+                  </select>
+                ` : ""}
+                <button class="small-btn ${isSaved ? "saved" : ""}" onclick="toggleSave('${encodeURIComponent(a.url)}')">
+                  ${isSaved ? "★ 已儲存" : "☆ 儲存"}
+                </button>
+                <button class="small-btn ${isDone ? "done" : ""}" onclick="toggleRead('${encodeURIComponent(a.url)}')">
+                  ${isDone ? "✓ 已讀" : "標記已讀"}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.toggleRead = (encodedUrl) => {
+      const url = decodeURIComponent(encodedUrl);
+      if (readSet.has(url)) readSet.delete(url);
+      else readSet.add(url);
+      saveJSON(STORAGE_KEYS.read, [...readSet]);
+      render();
+    };
+
+    window.toggleSave = (encodedUrl) => {
+      const url = decodeURIComponent(encodedUrl);
+      if (savedMap[url]) {
+        delete savedMap[url];
+      } else {
+        const found = rawArticles.find(a => a.url === url);
+        if (found) savedMap[url] = found;
+      }
+      saveJSON(STORAGE_KEYS.saved, savedMap);
+      render();
+    };
+
+    window.assignCat = (encodedUrl, cat) => {
+      const url = decodeURIComponent(encodedUrl);
+      itemCats[url] = cat;
+      saveJSON(STORAGE_KEYS.itemCats, itemCats);
+      render();
+    };
+
+    // --- 爬蟲目標 Modal ---
+    const modal = document.getElementById("feedsModal");
+    const feedCatSelect = document.getElementById("newFeedCat");
+
+    window.updateFeedCat = (idx, newCat) => {
+      if (!feeds[idx]) return;
+      feeds[idx].defaultCat = newCat;
+      saveJSON(STORAGE_KEYS.feeds, feeds);
+      render();
+    };
+
+    const renderFeeds = () => {
+      const el = document.getElementById("feedsList");
+      const allCats = getAllCustomCats();
+      feedCatSelect.innerHTML =
+        `<option value="">不歸類</option>` +
+        allCats.map(c => `<option value="${c}">${c}</option>`).join("");
+
+      if (feeds.length === 0) {
+        el.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">尚未設定任何來源。</p>`;
+        return;
+      }
+      el.innerHTML = feeds.map((f, idx) => {
+        const currentCat = (f.defaultCat && !deletedCats.has(f.defaultCat)) ? f.defaultCat : "";
+        const catOptions =
+          `<option value="" ${currentCat === "" ? "selected" : ""}>不歸類</option>` +
+          allCats.map(c => `<option value="${c}" ${currentCat === c ? "selected" : ""}>${c}</option>`).join("");
+        return `
+          <div class="feed-row">
+            <div class="feed-info">
+              <strong>${f.name}</strong>
+              <span>${f.url}</span>
+            </div>
+            <div class="feed-controls">
+              <select class="cat-select" title="修改此網站的自動歸類" onchange="updateFeedCat(${idx}, this.value)">
+                ${catOptions}
+              </select>
+              <button class="del-btn" onclick="deleteFeed(${idx})">刪除</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.deleteFeed = (idx) => {
+      feeds.splice(idx, 1);
+      saveJSON(STORAGE_KEYS.feeds, feeds);
+      renderFeeds();
+      render();
+    };
+
+    document.getElementById("openFeedsBtn").onclick = () => { renderFeeds(); modal.classList.add("open"); };
+    document.getElementById("closeFeedsBtn").onclick = () => { modal.classList.remove("open"); render(); };
+    document.getElementById("addFeedBtn").onclick = () => {
+      const name = document.getElementById("newFeedName").value.trim();
+      const url = document.getElementById("newFeedUrl").value.trim();
+      const defaultCat = feedCatSelect.value.trim();
+      if (!name || !url) return;
+      feeds.push({ name, url, defaultCat });
+      saveJSON(STORAGE_KEYS.feeds, feeds);
+      document.getElementById("newFeedName").value = "";
+      document.getElementById("newFeedUrl").value = "";
+      feedCatSelect.value = "";
+      renderFeeds();
+    };
+    document.getElementById("exportFeedsBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(feeds, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "feeds.json";
+      a.click();
+    };
+
+    // 載入真實文章
+    fetch("./articles.json")
+      .then(r => r.json())
+      .then(data => { rawArticles = Array.isArray(data) ? data : []; render(); })
+      .catch(() => {
+        document.getElementById("list").innerHTML = `<div class="empty">讀取不到 <code>articles.json</code>。<br/>若在本機預覽，請在 <code>docs/</code> 資料夾執行 <code>python -m http.server 8000</code> 再打開瀏覽器。</div>`;
+      });
+  </script>
+</body>
+</html>
