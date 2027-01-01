@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-MAX_NEW_ARTICLES = 5
+MAX_NEW_ARTICLES = 2
 FEEDS_PATH = "scripts/feeds.json"
 OUTPUT_PATH = "docs/articles.json"
 DEFAULT_FEEDS = [("HN Best", "https://hnrss.org/newest?points=100", "")]
