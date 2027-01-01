@@ -1,0 +1,187 @@
+[
+  {
+    "id": 1798810320084,
+    "cat": "AI 原理",
+    "customCat": "",
+    "title": "AI isn't out of control. Its CEOs are",
+    "summary": "一句話核心：人工智慧失控的恐懼並非來自技術本身，而是源於掌控技術的企業執行長們的決策與野心。｜這篇文章探討了當前熱門的 AI 倫理與權力結構問題，跳脫純技術的迷思，帶領讀者看清背後的社會與商業動機。對於零基礎讀者而言，這是理解 AI 時代權力分配與科技治理不可或缺的重要視角。",
+    "core": "人工智慧失控的恐懼並非來自技術本身，而是源於掌控技術的企業執行長們的決策與野心。",
+    "why": "這篇文章探討了當前熱門的 AI 倫理與權力結構問題，跳脫純技術的迷思，帶領讀者看清背後的社會與商業動機。對於零基礎讀者而言，這是理解 AI 時代權力分配與科技治理不可或缺的重要視角。",
+    "how_to_read": "閱讀時請思考：當我們在擔憂 AI 威脅時，究竟是在擔憂機器本身，還是使用機器的特定人類？",
+    "url": "https://broligarchy.substack.com/p/ai-isnt-out-of-control-its-ceos-are",
+    "source": "HN Best",
+    "date": "2027-01-01"
+  },
+  {
+    "id": 1798809352676,
+    "cat": "科學思想",
+    "customCat": "",
+    "title": "The $25B Eigenvector (2006) [pdf]",
+    "summary": "一句話核心：這篇文章深入淺出地解釋了 Google 早期賴以成功的 PageRank 演算法背後的線性代數與特徵向量原理。｜它將看似高深的數學理論與網際網路搜尋的實際應用完美結合，非常適合想理解現代演算法底層邏輯的零基礎讀者。",
+    "core": "這篇文章深入淺出地解釋了 Google 早期賴以成功的 PageRank 演算法背後的線性代數與特徵向量原理。",
+    "why": "它將看似高深的數學理論與網際網路搜尋的實際應用完美結合，非常適合想理解現代演算法底層邏輯的零基礎讀者。",
+    "how_to_read": "閱讀時無須死背複雜的數學公式，重點在於理解「投票機制」與「網頁權重循環計算」的核心概念即可。",
+    "url": "https://www.rose-hulman.edu/~bryan/googleFinalVersionFixed.pdf",
+    "source": "HN Best",
+    "date": "2027-01-01"
+  },
+  {
+    "id": 1798809367953,
+    "cat": "科學思想",
+    "customCat": "",
+    "title": "Squid reveal a different evolutionary route to complex nervous systems",
+    "summary": "一句話核心：烏賊以截然不同的進化路徑發展出複雜的神經系統，挑戰了傳統的生物學認知。｜這篇文章探討生物學與演化論的基本問題，讓我們看到生命演化並非只有單一標準答案。對於零基礎讀者而言，這能拓寬對自然界的想像，理解科學家如何透過獨特生物研究大腦的起源。",
+    "core": "烏賊以截然不同的進化路徑發展出複雜的神經系統，挑戰了傳統的生物學認知。",
+    "why": "這篇文章探討生物學與演化論的基本問題，讓我們看到生命演化並非只有單一標準答案。對於零基礎讀者而言，這能拓寬對自然界的想像，理解科學家如何透過獨特生物研究大腦的起源。",
+    "how_to_read": "閱讀時可以思考：為什麼人類和烏賊的智慧發展路徑不同？這對我們理解「什麼是智慧」有什麼啟發？",
+    "url": "https://scitechdaily.com/squid-are-breaking-the-rules-of-how-brains-grow/",
+    "source": "HN Best",
+    "date": "2027-01-01"
+  },
+  {
+    "id": 1798809378432,
+    "cat": "AI 原理",
+    "customCat": "",
+    "title": "Google treated consent as a 'speed bump' in the AI race – a $1B miscalculation",
+    "summary": "一句話核心：Google 在 AI 競賽中將使用者與學校的隱私同意視為無足輕重的絆腳石，最終付出了慘痛的十億美元代價。｜這篇文章探討了科技巨頭在追求人工智慧發展時，如何踩踏法律與倫理界線。對於零基礎讀者而言，這是理解 AI 商業競爭背後隱私危機與社會代價的重要案例。",
+    "core": "Google 在 AI 競賽中將使用者與學校的隱私同意視為無足輕重的絆腳石，最終付出了慘痛的十億美元代價。",
+    "why": "這篇文章探討了科技巨頭在追求人工智慧發展時，如何踩踏法律與倫理界線。對於零基礎讀者而言，這是理解 AI 商業競爭背後隱私危機與社會代價的重要案例。",
+    "how_to_read": "閱讀時請思考：當技術發展與個人隱私發生衝突時，企業與社會應該如何拿捏平衡？",
+    "url": "https://www.theguardian.com/technology/2026/dec/31/google-ai-schools-consent",
+    "source": "HN Best",
+    "date": "2027-01-01"
+  },
+  {
+    "id": 1798809240545,
+    "cat": "AI 原理",
+    "customCat": "",
+    "title": "Tell HN: Today I have some hope about programming",
+    "summary": "一句話核心：開發者戒斷 AI 生成程式碼並重新親手寫扣，找回對程式設計的真實掌控感與希望。｜這篇文章反映了 AI 輔助寫作的深層盲點與人類開發者的心理轉折，適合零基礎讀者理解「AI 工具的限制」與「人類審美與邏輯的無可取代性」。內容不談艱澀技術，而是探討人與技術的真實關係。",
+    "core": "開發者戒斷 AI 生成程式碼並重新親手寫扣，找回對程式設計的真實掌控感與希望。",
+    "why": "這篇文章反映了 AI 輔助寫作的深層盲點與人類開發者的心理轉折，適合零基礎讀者理解「AI 工具的限制」與「人類審美與邏輯的無可取代性」。內容不談艱澀技術，而是探討人與技術的真實關係。",
+    "how_to_read": "請體會作者從依賴 AI 到回歸手寫程式的心境轉變，思考「能動」與「寫得好」之間的差異。",
+    "url": "https://news.ycombinator.com/item?id=51142125",
+    "source": "HN Best",
+    "date": "2027-01-01"
+  },
+  {
+    "id": 1798809249811,
+    "cat": "科學思想",
+    "customCat": "",
+    "title": "Honest errors or fraud? AI audits of scientific papers raise host of questions",
+    "summary": "一句話核心：探討利用人工智慧工具審查科學論文以揪出錯誤與欺詐所引發的深遠爭議與挑戰。｜這篇文章觸及了當前人工智慧在嚴謹科學領域應用的前沿倫理與技術問題，有助於零基礎讀者理解科技如何改變知識驗證的過程，兼具思想深度與時代意義。",
+    "core": "探討利用人工智慧工具審查科學論文以揪出錯誤與欺詐所引發的深遠爭議與挑戰。",
+    "why": "這篇文章觸及了當前人工智慧在嚴謹科學領域應用的前沿倫理與技術問題，有助於零基礎讀者理解科技如何改變知識驗證的過程，兼具思想深度與時代意義。",
+    "how_to_read": "閱讀時可思考：機器審查人類的科學研究是否完全客觀？當便利的 AI 工具出錯時，我們又該如何界定誠實錯誤與蓄意造假？",
+    "url": "https://www.science.org/content/article/honest-errors-or-fraud-ai-audits-scientific-papers-raise-host-questions",
+    "source": "HN Best",
+    "date": "2027-01-01"
+  },
+  {
+    "id": 1798553722706,
+    "cat": "AI 原理",
+    "customCat": "",
+    "title": "AI is making everything sound the same",
+    "summary": "一句話核心：生成式 AI 正透過語言模型的均質化傾向，悄悄消磨人類表達的多樣性與獨特性。｜這篇文章探討了當技術滲透日常寫作與思考時，人類語言如何面臨同質化的危機。它引導讀者跳脫對 AI 效率的盲目崇拜，反思語言作為思想載體的本質與文化多樣性的價值。",
+    "core": "生成式 AI 正透過語言模型的均質化傾向，悄悄消磨人類表達的多樣性與獨特性。",
+    "why": "這篇文章探討了當技術滲透日常寫作與思考時，人類語言如何面臨同質化的危機。它引導讀者跳脫對 AI 效率的盲目崇拜，反思語言作為思想載體的本質與文化多樣性的價值。",
+    "how_to_read": "適合在日常寫作與閱讀後反思，對照自己是否也逐漸習慣了標準化的「AI 腔調」，建議搭配思考語意的獨特性。",
+    "url": "https://thereader.mitpress.mit.edu/ai-is-making-everything-sound-the-same/",
+    "source": "HN Best",
+    "date": "2026-12-29"
+  },
+  {
+    "id": 1798467660943,
+    "cat": "邏輯",
+    "customCat": "",
+    "title": "Writing Leads to Thinking",
+    "summary": "一句話核心：寫作不僅是記錄思想的工具，更是釐清邏輯、逼迫大腦進行深層思考的必要過程。｜對於零基礎想建立嚴謹思辨能力的人來說，這篇文章揭示了透過文字結構化來檢視自身盲點的底層邏輯，有助於擺脫零散的直覺式想法。",
+    "core": "寫作不僅是記錄思想的工具，更是釐清邏輯、逼迫大腦進行深層思考的必要過程。",
+    "why": "對於零基礎想建立嚴謹思辨能力的人來說，這篇文章揭示了透過文字結構化來檢視自身盲點的底層邏輯，有助於擺脫零散的直覺式想法。",
+    "how_to_read": "適合在準備動手整理複雜概念時慢讀，並在閱讀過程中反思自己平時如何將模糊的直覺轉化為具體的文字論證。",
+    "url": "https://www.historians.org/perspectives-article/how-writing-leads-to-thinking-february-2010/",
+    "source": "HN Best",
+    "date": "2026-12-28"
+  },
+  {
+    "id": 1798375017217,
+    "cat": "自動化",
+    "title": "Dav1d 1.6.0 Concorde",
+    "summary": "本文介紹了高效能 AV1 解碼器 Dav1d 的新版本 1.6.0「Concorde」，帶來效能提升與功能更新，為影音處理與解碼技術帶來進一步的優化。",
+    "url": "https://jbkempf.com/blog/2026/dav1d-1.6.0/",
+    "source": "HN Best",
+    "date": "2026-12-27"
+  },
+  {
+    "id": 1798375019019,
+    "cat": "AI 工具",
+    "title": "US bill would require identity checks to download certain AI models",
+    "summary": "美國一項新法案提案要求，未來在下載特定人工智慧（AI）模型時，使用者必須進行身分驗證，此舉旨在加強對先進AI技術的監管與安全性審查。",
+    "url": "https://www.biometricupdate.com/202612/us-bill-would-require-identity-checks-to-download-certain-ai-models",
+    "source": "HN Best",
+    "date": "2026-12-27"
+  },
+  {
+    "id": 1798375020924,
+    "cat": "AI 工具",
+    "title": "Is buffer overflow detection already clean in Qwen3-32B?",
+    "summary": "本文討論大型語言模型 Qwen3-32B 在緩衝區溢位檢測上的表現與安全性，探討其是否能有效且乾淨地識別這類常見的程式碼漏洞，引發技術社群的關注與討論。",
+    "url": "https://www.lesswrong.com/posts/iq55dAWX7m2EYP6SZ/is-buffer-overflow-detection-already-clean-in-qwen3-32b",
+    "source": "HN Best",
+    "date": "2026-12-27"
+  },
+  {
+    "id": 1798374177956,
+    "cat": "學習方法",
+    "title": "Meta-review identifies what works and what doesn't, to reduce crime and violence",
+    "summary": "本文介紹了史上最大規模的統合分析研究（Meta-review），旨在科學地評估哪些方法有效、哪些無效，從而幫助減少犯罪與暴力事件，提供實證導向的決策參考。",
+    "url": "https://bsos.umd.edu/featured-content/largest-ever-meta-review-identifies-what-works-and-what-doesnt-reduce-crime-and",
+    "source": "HN Best",
+    "date": "2026-12-27"
+  },
+  {
+    "id": 1798374178728,
+    "cat": "自動化",
+    "title": "Toyota says its all-solid-state EV batteries are coming in 2027 or 2028",
+    "summary": "Toyota 宣布其全固態電動車電池預計將於 2027 年至 2028 年間推出，這項技術突破有望大幅提升電動車的續航力與充電速度，備受業界關注。",
+    "url": "https://electrek.co/2026/12/22/toyota-says-all-solid-state-ev-batteries-coming-2027-2028/",
+    "source": "HN Best",
+    "date": "2026-12-27"
+  },
+  {
+    "id": 1798374179891,
+    "cat": "學習方法",
+    "title": "State of Obsidian 2026",
+    "summary": "本文探討 Obsidian 在 2026 年的發展現狀與趨勢，這款強大的知識管理與筆記工具持續受到廣泛關注與討論，是數位學習者建構個人知識庫的重要參考。",
+    "url": "https://obsidian.md/2026/",
+    "source": "HN Best",
+    "date": "2026-12-27"
+  },
+  {
+    "id": 1798374077666,
+    "cat": "AI 工具",
+    "title": "Japan's word of the year is 'gyurareru', a term for losing your job to AI",
+    "summary": "日本年度代表字選出「gyurareru」，意指因人工智慧（AI）發展而失去工作。這反映出AI技術普及對就業市場帶來的衝擊與社會焦慮，引起廣泛關注與討論。",
+    "url": "https://www.nippon.com/en/articles/-/58275",
+    "source": "HN Best",
+    "date": "2026-12-27"
+  },
+  {
+    "id": 1798374080542,
+    "cat": "AI 工具",
+    "title": "OSAI Defense",
+    "summary": "OSAI Defense 是一個聚焦於人工智慧與資安防禦的技術專案與平台，探討如何運用現代 AI 技術來強化系統防禦能力與應對潛在威脅。",
+    "url": "https://osaidefense.org/",
+    "source": "HN Best",
+    "date": "2026-12-27"
+  },
+  {
+    "id": 1798374081465,
+    "cat": "學習方法",
+    "title": "Dither is a programming language for creative coding",
+    "summary": "介紹 Dither 這款專為創用程式設計（creative coding）打造的新程式語言，提供開發者在數位藝術與視覺創作上的全新工具與學習選擇。",
+    "url": "https://dither-lang.netlify.app/",
+    "source": "HN Best",
+    "date": "2026-12-27"
+  }
+]
