@@ -207,20 +207,6 @@ def summarize_with_gemini(api_key: str, article: dict) -> dict | None:
     }
 
 
-def send_discord(webhook_url: str, text: str) -> None:
-    if not webhook_url:
-        return
-    for i in range(0, len(text), 1900):
-        req = urllib.request.Request(
-            webhook_url,
-            data=json.dumps({"content": text[i:i + 1900]}, ensure_ascii=False).encode("utf-8"),
-            headers={"Content-Type": "application/json", "User-Agent": "DailyAIDigest/1.0"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            resp.read()
-
-
 def main() -> None:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -239,3 +225,54 @@ def main() -> None:
         try:
             got = fetch_rss_items(name, url, default_cat)
             print(f"[INFO] {name}: {len(got)} 筆")
+            per_feed.append(got)
+        except Exception as e:
+            print(f"[ERR] {name}: {type(e).__name__}: {e}")
+
+    candidates = [g[i] for i in range(max((len(g) for g in per_feed), default=0)) for g in per_feed if i < len(g)]
+    unseen = [c for c in candidates if c["url"] not in seen]
+    print(f"[INFO] 候選: {len(candidates)}，未讀: {len(unseen)}")
+
+    new_entries = []
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    for item in unseen:
+        try:
+            ai = summarize_with_gemini(api_key, item)
+        except urllib.error.HTTPError as e:
+            print(f"[ERR] Gemini HTTP {e.code}: {e.read().decode('utf-8', errors='ignore')[:200]}")
+            continue
+        except Exception as e:
+            print(f"[ERR] 摘要失敗: {type(e).__name__}: {e}")
+            continue
+        if not ai:
+            continue
+        new_entries.append({
+            "id": int(datetime.now(timezone.utc).timestamp() * 1000) + len(new_entries),
+            "cat": ai["cat"],
+            "customCat": item.get("default_cat", ""),
+            "title": item["title"],
+            "summary": ai["summary"],
+            "core": ai["core"],
+            "why": ai["why"],
+            "how_to_read": ai["how_to_read"],
+            "url": item["url"],
+            "source": item["source"],
+            "date": today,
+        })
+        seen.add(item["url"])
+        if len(new_entries) >= MAX_NEW_ARTICLES:
+            break
+
+    if not new_entries:
+        print("沒有新文章需要更新。")
+        return
+
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
+        json.dump((new_entries + existing)[:60], f, ensure_ascii=False, indent=2)
+
+    send_discord_embeds(webhook_url, new_entries)
+
+
+if __name__ == "__main__":
+    main()
