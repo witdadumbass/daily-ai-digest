@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-MAX_NEW_ARTICLES = 2
+MAX_NEW_ARTICLES = 3
 FEEDS_PATH = "scripts/feeds.json"
 OUTPUT_PATH = "docs/articles.json"
 DEFAULT_FEEDS = [("HN Best", "https://hnrss.org/newest?points=100", "")]
@@ -72,12 +72,35 @@ import time
 def summarize_with_gemini(api_key: str, article: dict) -> dict | None:
     model = "gemini-3.5-flash-lite"
     endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    prompt = (
-        "你是專為零基礎讀者設計的深度知識編輯，請評估文章並嚴格輸出 JSON（不要 markdown）："
-        '{"keep":bool,"cat":"哲學|邏輯|科學思想|AI 原理|其他","core":"1句話核心","why":"2-3句適合零基礎理由","how_to_read":"簡短閱讀提醒"}。\n'
-        "優先長文與思想深度，避免快訊與標題黨；不符則 keep=false；全程繁體中文。\n"
-        f"標題：{article['title']}\n來源：{article['source']}\n網址：{article['url']}\n摘要：{article['raw_desc']}"
-    )
+    prompt = f"""
+你是一位專為我設計的「深度知識編輯」。你的任務是從指定網站中挑選適合我的文章，並用簡潔有力的方式評估後輸出嚴格 JSON（不要用 markdown 包住）。
+
+我的需求與閱讀目標：
+- 目前對哲學、邏輯、科學、科技、AI 幾乎是零基礎。
+- 希望建立真正有深度的理解，而不是淺薄的知識點或新聞摘要。
+- 特別想累積能「講出有學問的話」的底蘊，例如科學的前提、歸納問題、認識論、論證結構等核心概念。
+- 內容要能激發興趣，讓人想繼續深入，而不是枯燥的教科書式寫作。
+- 優先選擇長文、有思想深度、能連結多個領域的文章。
+
+挑選標準（按優先順序）：
+1. 深度優先：有清楚的論證、概念釐清或思想史脈絡。
+2. 可入門性：用詞與結構不過度艱澀，零基礎讀得下去。
+3. 啟發性：能產生「原來是這樣」或「我能跟別人講這件事」的感覺。
+4. 主題相關性：哲學（尤其認識論、科學哲學）、邏輯、科學思想、AI 相關哲學或技術深層原理。
+- 避免：純新聞快訊、過度技術細節卻無思想、情緒化或標題黨。
+
+規則：
+- 若不符合深度標準，請將 "keep" 設為 false，寧可不推薦也不要湊數。
+- 全文使用繁體中文，簡潔有洞察力，避免空泛形容詞。
+- 嚴格輸出 JSON 格式：
+{{"keep": true/false, "cat": "哲學|邏輯|科學思想|AI 原理|其他", "core": "1句話精準核心（不爆雷）", "why": "2-3句說明為何適合零基礎與底蘊累積", "how_to_read": "簡短閱讀提醒"}}
+
+文章資訊：
+標題：{article['title']}
+來源：{article['source']}
+網址：{article['url']}
+摘要線索：{article['raw_desc']}
+""".strip()
     payload = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json"},
