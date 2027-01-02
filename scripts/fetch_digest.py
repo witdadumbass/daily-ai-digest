@@ -13,6 +13,51 @@ MAX_NEW_ARTICLES = 3
 FEEDS_PATH = "scripts/feeds.json"
 OUTPUT_PATH = "docs/articles.json"
 DEFAULT_FEEDS = [("HN Best", "https://hnrss.org/newest?points=100", "")]
+CAT_COLORS = {
+    "哲學": 0x7C3AED,
+    "邏輯": 0x2563EB,
+    "科學思想": 0x059669,
+    "AI 原理": 0xD97706,
+}
+
+def send_discord_embeds(webhook_url: str, entries: list[dict]) -> None:
+    if not webhook_url or not entries:
+        return
+    for i in range(0, len(entries), 5):
+        batch = entries[i:i + 5]
+        embeds = [
+            {
+                "title": str(a.get("title", "未命名文章"))[:256],
+                "url": a.get("url", ""),
+                "description": (
+                    f"**核心**：{a.get('core', '')}\n\n"
+                )[:4096],
+                "color": CAT_COLORS.get(a.get("cat", ""), 0x475569),
+                "fields": [
+                    {
+                        "name": "建議閱讀方式",
+                        "value": (a.get("how_to_read") or "慢慢讀")[:1024],
+                        "inline": False,
+                    }
+                ],
+                "footer": {
+                    "text": f"{a.get('source', '')} · {a.get('cat', '')} · {a.get('date', '')}"[:2048]
+                },
+            }
+            for a in batch
+        ]
+        payload = json.dumps({"embeds": embeds}, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(
+            webhook_url,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": "DailyAIDigest/1.0",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            resp.read()
 
 
 def norm_url(url: str) -> str:
@@ -216,7 +261,7 @@ def main() -> None:
         f"\n**{a['title']}**\n• **一句話核心**：{a['core']}\n• **為什麼適合你**：{a['why']}\n• **建議閱讀方式**：{a['how_to_read']}\n• **原文連結**：<{a['url']}>"
         for a in new_entries
     ]
-    send_discord(webhook_url, "\n".join(lines))
+    send_discord_embeds(webhook_url, new_entries)
 
 
 if __name__ == "__main__":
