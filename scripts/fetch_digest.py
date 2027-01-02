@@ -2,6 +2,7 @@ import html
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -12,6 +13,7 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAX_NEW_ARTICLES = 3
 FEEDS_PATH = "scripts/feeds.json"
 OUTPUT_PATH = "docs/articles.json"
+PAGES_URL = "https://witdadumbass.github.io/daily-ai-digest/"
 DEFAULT_FEEDS = [("HN Best", "https://hnrss.org/newest?points=100", "")]
 CAT_COLORS = {
     "哲學": 0x7C3AED,
@@ -20,17 +22,23 @@ CAT_COLORS = {
     "AI 原理": 0xD97706,
 }
 
+
+def is_valid_http_url(url: str) -> bool:
+    return isinstance(url, str) and url.startswith(("http://", "https://"))
+
+
 def send_discord_embeds(webhook_url: str, entries: list[dict]) -> None:
     if not webhook_url or not entries:
         return
     for i in range(0, len(entries), 5):
         batch = entries[i:i + 5]
-        embeds = [
-            {
+        embeds = []
+        for a in batch:
+            card = {
                 "title": str(a.get("title", "未命名文章"))[:256],
-                "url": a.get("url", ""),
                 "description": (
                     f"**核心**：{a.get('core', '')}\n\n"
+                    f"**為什麼適合你**：{a.get('why', '')}"
                 )[:4096],
                 "color": CAT_COLORS.get(a.get("cat", ""), 0x475569),
                 "fields": [
@@ -44,9 +52,19 @@ def send_discord_embeds(webhook_url: str, entries: list[dict]) -> None:
                     "text": f"{a.get('source', '')} · {a.get('cat', '')} · {a.get('date', '')}"[:2048]
                 },
             }
-            for a in batch
-        ]
-        payload = json.dumps({"embeds": embeds}, ensure_ascii=False).encode("utf-8")
+            url = (a.get("url") or "").strip()
+            if is_valid_http_url(url):
+                card["url"] = url
+            embeds.append(card)
+
+        body = {"embeds": embeds}
+        if i == 0:
+            body["content"] = (
+                f"📚 **今日深度知識精選（共 {len(entries)} 篇）**\n"
+                f"🌐 完整清單與歷史回顧：{PAGES_URL}"
+            )
+
+        payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
         req = urllib.request.Request(
             webhook_url,
             data=payload,
@@ -68,9 +86,11 @@ def norm_url(url: str) -> str:
 def load_feeds() -> list[tuple[str, str, str]]:
     if not os.path.exists(FEEDS_PATH):
         return DEFAULT_FEEDS
+    with open(FEEDS_PATH, "r", encoding="utf-8") as f:
+        raw_feeds = json.load(f)
     feeds = [
         ((x.get("name") or "").strip(), norm_url(x.get("url") or ""), (x.get("defaultCat") or "").strip())
-        for x in json.load(open(FEEDS_PATH, "r", encoding="utf-8"))
+        for x in raw_feeds
     ]
     return [f for f in feeds if f[0] and f[1]] or DEFAULT_FEEDS
 
@@ -111,8 +131,6 @@ def fetch_rss_items(name: str, url: str, default_cat: str = "") -> list[dict]:
             items.append({"title": title, "url": link.strip(), "raw_desc": desc[:600], "source": name, "default_cat": default_cat})
     return items
 
-
-import time
 
 def summarize_with_gemini(api_key: str, article: dict) -> dict | None:
     model = "gemini-3.5-flash-lite"
@@ -195,7 +213,7 @@ def send_discord(webhook_url: str, text: str) -> None:
     for i in range(0, len(text), 1900):
         req = urllib.request.Request(
             webhook_url,
-            data=json.dumps({"content": text[i:i + 1900]}).encode("utf-8"),
+            data=json.dumps({"content": text[i:i + 1900]}, ensure_ascii=False).encode("utf-8"),
             headers={"Content-Type": "application/json", "User-Agent": "DailyAIDigest/1.0"},
             method="POST",
         )
@@ -209,7 +227,11 @@ def main() -> None:
         raise RuntimeError("缺少 GEMINI_API_KEY")
     webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
 
-    existing = json.load(open(OUTPUT_PATH, "r", encoding="utf-8")) if os.path.exists(OUTPUT_PATH) else []
+    if os.path.exists(OUTPUT_PATH):
+        with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
+            existing = json.load(f)
+    else:
+        existing = []
     seen = {a.get("url") for a in existing}
 
     per_feed = []
@@ -217,52 +239,3 @@ def main() -> None:
         try:
             got = fetch_rss_items(name, url, default_cat)
             print(f"[INFO] {name}: {len(got)} 筆")
-            per_feed.append(got)
-        except Exception as e:
-            print(f"[ERR] {name}: {type(e).__name__}: {e}")
-
-    candidates = [g[i] for i in range(max((len(g) for g in per_feed), default=0)) for g in per_feed if i < len(g)]
-    unseen = [c for c in candidates if c["url"] not in seen]
-    print(f"[INFO] 候選: {len(candidates)}，未讀: {len(unseen)}")
-
-    new_entries = []
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    for item in unseen:
-        try:
-            ai = summarize_with_gemini(api_key, item)
-        except urllib.error.HTTPError as e:
-            print(f"[ERR] Gemini HTTP {e.code}: {e.read().decode('utf-8', errors='ignore')[:200]}")
-            continue
-        except Exception as e:
-            print(f"[ERR] 摘要失敗: {type(e).__name__}: {e}")
-            continue
-        if not ai:
-            continue
-        new_entries.append({
-            "id": int(datetime.now(timezone.utc).timestamp() * 1000) + len(new_entries),
-            "cat": ai["cat"], "customCat": item.get("default_cat", ""),
-            "title": item["title"], "summary": ai["summary"],
-            "core": ai["core"], "why": ai["why"], "how_to_read": ai["how_to_read"],
-            "url": item["url"], "source": item["source"], "date": today,
-        })
-        seen.add(item["url"])
-        if len(new_entries) >= MAX_NEW_ARTICLES:
-            break
-
-    if not new_entries:
-        print("沒有新文章需要更新。")
-        return
-
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        json.dump((new_entries + existing)[:60], f, ensure_ascii=False, indent=2)
-
-    lines = ["**今日深度知識精選**"] + [
-        f"\n**{a['title']}**\n• **一句話核心**：{a['core']}\n• **為什麼適合你**：{a['why']}\n• **建議閱讀方式**：{a['how_to_read']}\n• **原文連結**：<{a['url']}>"
-        for a in new_entries
-    ]
-    send_discord_embeds(webhook_url, new_entries)
-
-
-if __name__ == "__main__":
-    main()
