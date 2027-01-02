@@ -1,7 +1,7 @@
 [
   {"name": "HN Best", "url": "https://hnrss.org/newest?points=100", "defaultCat": ""},
   {"name": "Quanta Magazine", "url": "https://www.quantamagazine.org/feed/", "defaultCat": "科學思想"},
-  {"name": "LessWrong", "url": "https://www.lesswrong.com/feed.xml?view=curated", "defaultCat": "AI 原理"}
+  {"name": "LessWrong", "url": "https://www.lesswrong.com/feed.xml?view=curated", "defaultCat": "AI 原理"},
   { "name": "Aeon", "url": "https://aeon.co/feed.rss", "defaultCat": "哲學" },
   { "name": "The Marginalian", "url": "https://www.themarginalian.org/feed/", "defaultCat": "科學思想" }
 ]
