@@ -1,5 +1,44 @@
 [
   {
+    "id": 1798860140779,
+    "cat": "科學思想",
+    "customCat": "哲學",
+    "title": "Mapping our dynamic minds",
+    "summary": "一句話核心：全腦數學模型試圖將人類動態且湍流的意識狀態，轉化為可視化的心智地圖。｜這篇文章連結了神經科學與心智哲學的深層問題，探討主觀經驗如何對應到底層物理與數學結構。對於零基礎的讀者而言，這是理解『心物問題』與科學如何建模抽象概念的絕佳入門。",
+    "core": "全腦數學模型試圖將人類動態且湍流的意識狀態，轉化為可視化的心智地圖。",
+    "why": "這篇文章連結了神經科學與心智哲學的深層問題，探討主觀經驗如何對應到底層物理與數學結構。對於零基礎的讀者而言，這是理解『心物問題』與科學如何建模抽象概念的絕佳入門。",
+    "how_to_read": "閱讀時不要陷入神經學的細節，試著思考『將複雜意識量化為模型』這個科學方法論背後的哲學假設是什麼。",
+    "url": "https://aeon.co/essays/how-whole-brain-models-map-our-turbulent-consciousness",
+    "source": "Aeon",
+    "date": "2027-01-02"
+  },
+  {
+    "id": 1798860141710,
+    "cat": "科學思想",
+    "customCat": "科學思想",
+    "title": "New Year’s Eve: Astronomer and Poet Rebecca Elson’s Spare, Stunning Meditation on the Mystery of Being",
+    "summary": "一句話核心：透過天文學家的詩意凝視，探討人類在浩瀚宇宙中的意識定位與存在本質。｜極適合零基礎讀者，將冰冷的科學事實轉化為深刻的哲學思辨，能培養宏觀的宇宙觀與人文底蘊，非常適合在社交中引述以展現深度。",
+    "core": "透過天文學家的詩意凝視，探討人類在浩瀚宇宙中的意識定位與存在本質。",
+    "why": "極適合零基礎讀者，將冰冷的科學事實轉化為深刻的哲學思辨，能培養宏觀的宇宙觀與人文底蘊，非常適合在社交中引述以展現深度。",
+    "how_to_read": "放慢速度，把這篇文章當成一首結合科學事實與心靈哲學的散文詩來讀，感受理性與感性的交融。",
+    "url": "https://www.themarginalian.org/2026/12/30/new-years-eve-rebecca-elson/",
+    "source": "The Marginalian",
+    "date": "2027-01-02"
+  },
+  {
+    "id": 1798860146585,
+    "cat": "科學思想",
+    "customCat": "科學思想",
+    "title": "A Protein-Folding Expert Would Like a Word With Mathematicians",
+    "summary": "一句話核心：結構生物學專家反思 AI 如何顛覆科學研究，探討在黑盒子演算法時代「理解」與「預測」的哲學本質。｜非常適合用來建立科學哲學的底蘊。它不談生澀程式碼，而是探討當機器能精準預測（如 AlphaFold）卻無法解釋原理時，人類到底算不算真正「懂」了科學，能幫你形塑極具洞察力的觀點。",
+    "core": "結構生物學專家反思 AI 如何顛覆科學研究，探討在黑盒子演算法時代「理解」與「預測」的哲學本質。",
+    "why": "非常適合用來建立科學哲學的底蘊。它不談生澀程式碼，而是探討當機器能精準預測（如 AlphaFold）卻無法解釋原理時，人類到底算不算真正「懂」了科學，能幫你形塑極具洞察力的觀點。",
+    "how_to_read": "閱讀時不要糾結蛋白質細節，專注思考「預測」與「解釋」在科學方法論上的衝突與融合。",
+    "url": "https://www.quantamagazine.org/a-protein-folding-expert-would-like-a-word-with-mathematicians-20261214/",
+    "source": "Quanta Magazine",
+    "date": "2027-01-02"
+  },
+  {
     "id": 1798859066748,
     "cat": "科學思想",
     "customCat": "科學思想",
