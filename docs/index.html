@@ -368,7 +368,7 @@
               <div class="meta-left">
                 <span class="badge-date">${escapeHtml(a.date || "未知日期")}</span>
                 ${isSaved ? `<span class="badge-saved">★ 已儲存</span>` : ""}
-                ${assignedCat ? `<span class="badge-cat">\${escapeHtml(assignedCat)}</span>` : ""}
+                ${assignedCat ? `<span class="badge-cat">${escapeHtml(assignedCat)}</span>` : ""}
               </div>
               <span style="font-size: 0.8rem; color: var(--muted);">${escapeHtml(a.source || "")}</span>
             </div>
@@ -376,8 +376,8 @@
             <p>${mainText}</p>
             ${hasExtra ? `
               <div class="card-extra">
-                \${a.why ? `<div><strong>為什麼適合你：</strong>${escapeHtml(a.why)}</div>` : ""}
-                \${a.how_to_read ? `<div><strong>建議閱讀方式：</strong>${escapeHtml(a.how_to_read)}</div>` : ""}
+                ${a.why ? `<div><strong>為什麼適合你：</strong>${escapeHtml(a.why)}</div>` : ""}
+                ${a.how_to_read ? `<div><strong>建議閱讀方式：</strong>${escapeHtml(a.how_to_read)}</div>` : ""}
               </div>
             ` : ""}
             <div class="card-actions">
@@ -385,6 +385,174 @@
               <div class="action-group">
                 ${allCustomCats.length > 0 ? `
                   <select class="cat-select" data-action="assign-cat">
-                    <option value="" \${assignedCat === "" ? "selected" : ""}>不歸類</option>
-                    \${catOptions}
+                    <option value="" ${assignedCat === "" ? "selected" : ""}>不歸類</option>
+                    ${catOptions}
                   </select>
+                ` : ""}
+                <button class="small-btn ${isSaved ? "saved" : ""}" data-action="toggle-save">
+                  ${isSaved ? "★ 已儲存" : "☆ 儲存"}
+                </button>
+                <button class="small-btn ${isDone ? "done" : ""}" data-action="toggle-read">
+                  ${isDone ? "✓ 已讀" : "標記已讀"}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 文章卡片事件委派
+    const listContainer = document.getElementById("list");
+    listContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const card = btn.closest(".card[data-url]");
+      if (!card) return;
+      const url = decodeURIComponent(card.dataset.url);
+
+      if (btn.dataset.action === "toggle-read") {
+        if (readSet.has(url)) readSet.delete(url);
+        else readSet.add(url);
+        saveJSON(STORAGE_KEYS.read, [...readSet]);
+        render();
+      } else if (btn.dataset.action === "toggle-save") {
+        if (savedMap[url]) {
+          delete savedMap[url];
+        } else {
+          const found = rawArticles.find(a => a.url === url);
+          if (found) savedMap[url] = found;
+        }
+        saveJSON(STORAGE_KEYS.saved, savedMap);
+        render();
+      }
+    });
+
+    listContainer.addEventListener("change", (e) => {
+      const select = e.target.closest("select[data-action='assign-cat']");
+      if (!select) return;
+      const card = select.closest(".card[data-url]");
+      if (!card) return;
+      const url = decodeURIComponent(card.dataset.url);
+      itemCats[url] = select.value;
+      saveJSON(STORAGE_KEYS.itemCats, itemCats);
+      render();
+    });
+
+    // --- 爬蟲目標 Modal ---
+    const modal = document.getElementById("feedsModal");
+    const feedsListEl = document.getElementById("feedsList");
+    const feedCatSelect = document.getElementById("newFeedCat");
+
+    const renderFeeds = () => {
+      const allCats = getAllCustomCats();
+      feedCatSelect.innerHTML =
+        `<option value="">不歸類</option>` +
+        allCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+
+      if (feeds.length === 0) {
+        feedsListEl.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">尚未設定任何來源。</p>`;
+        return;
+      }
+      feedsListEl.innerHTML = feeds.map((f, idx) => {
+        const currentCat = (f.defaultCat && !deletedCats.has(f.defaultCat)) ? f.defaultCat : "";
+        const catOptions =
+          `<option value="" ${currentCat === "" ? "selected" : ""}>不歸類</option>` +
+          allCats.map(c => `<option value="${escapeHtml(c)}" ${currentCat === c ? "selected" : ""}>${escapeHtml(c)}</option>`).join("");
+        return `
+          <div class="feed-row" data-idx="${idx}">
+            <div class="feed-info">
+              <strong>${escapeHtml(f.name)}</strong>
+              <span>${escapeHtml(f.url)}</span>
+            </div>
+            <div class="feed-controls">
+              <select class="cat-select" title="修改此網站的自動歸類" data-action="feed-cat">
+                ${catOptions}
+              </select>
+              <button class="del-btn" data-action="delete-feed">刪除</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    feedsListEl.addEventListener("change", (e) => {
+      const select = e.target.closest("select[data-action='feed-cat']");
+      if (!select) return;
+      const idx = Number(select.closest(".feed-row")?.dataset.idx);
+      if (!Number.isInteger(idx) || !feeds[idx]) return;
+      feeds[idx].defaultCat = select.value;
+      saveJSON(STORAGE_KEYS.feeds, feeds);
+      render();
+    });
+
+    feedsListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action='delete-feed']");
+      if (!btn) return;
+      const idx = Number(btn.closest(".feed-row")?.dataset.idx);
+      if (!Number.isInteger(idx)) return;
+      feeds.splice(idx, 1);
+      saveJSON(STORAGE_KEYS.feeds, feeds);
+      renderFeeds();
+      render();
+    });
+
+    document.getElementById("openFeedsBtn").onclick = () => { renderFeeds(); modal.classList.add("open"); };
+    document.getElementById("closeFeedsBtn").onclick = () => { modal.classList.remove("open"); render(); };
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) { modal.classList.remove("open"); render(); }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) {
+        modal.classList.remove("open");
+        render();
+      }
+    });
+
+    document.getElementById("addFeedBtn").onclick = () => {
+      const name = document.getElementById("newFeedName").value.trim();
+      const url = document.getElementById("newFeedUrl").value.trim();
+      const defaultCat = feedCatSelect.value.trim();
+      if (!name || !isValidHttpUrl(url)) {
+        alert("請填寫來源名稱，並確認 RSS 網址以 http:// 或 https:// 開頭。");
+        return;
+      }
+      feeds.push({ name, url, defaultCat });
+      saveJSON(STORAGE_KEYS.feeds, feeds);
+      document.getElementById("newFeedName").value = "";
+      document.getElementById("newFeedUrl").value = "";
+      feedCatSelect.value = "";
+      renderFeeds();
+    };
+
+    document.getElementById("exportFeedsBtn").onclick = () => {
+      const normalized = feeds.map(f => ({
+        name: f.name,
+        url: f.url,
+        defaultCat: (f.defaultCat && !deletedCats.has(f.defaultCat)) ? f.defaultCat : ""
+      }));
+      const blob = new Blob([JSON.stringify(normalized, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "feeds.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    // 載入真實文章
+    fetch("./articles.json")
+      .then(r => {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(data => {
+        rawArticles = Array.isArray(data) ? data : [];
+        render();
+      })
+      .catch(() => {
+        document.getElementById("list").innerHTML = `<div class="empty">讀取不到 <code>articles.json</code>。<br/>若在本機預覽，請在 <code>docs/</code> 資料夾執行 <code>python -m http.server 8000</code> 再打開瀏覽器。</div>`;
+      });
+  </script>
+</body>
+</html>
