@@ -1,0 +1,5 @@
+[
+  {"name": "HN Best", "url": "https://hnrss.org/newest?points=100", "defaultCat": ""},
+  {"name": "Quanta Magazine", "url": "https://www.quantamagazine.org/feed/", "defaultCat": "科學思想"},
+  {"name": "LessWrong", "url": "https://www.lesswrong.com/feed.xml?view=curated", "defaultCat": "AI 原理"}
+]
